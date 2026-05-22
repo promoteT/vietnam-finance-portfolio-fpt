@@ -1,0 +1,2 @@
+date,close_price,volume,daily_return,cumulative_return,rolling_30d_volatility,running_max_close_price,drawdown,maximum_drawdown
+,,,,,,,,
