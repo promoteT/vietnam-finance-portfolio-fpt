@@ -1,174 +1,571 @@
-# Excel Model Instructions
+# Excel Valuation Model Blueprint
 
-This document explains how to build the Excel model for the **FPT Valuation & Investment Research** project. The model should be transparent, easy to audit, and based only on real financial data from credible public sources.
+This guide explains how to build the Excel valuation model for the **FPT Valuation & Investment Research** project. The workbook should be clean, transparent, and easy for a finance recruiter or analyst to review.
 
-Do not fabricate financial data. Use placeholders until official historical financial statements, market data, and assumptions are collected.
+Do not fabricate FPT financial data. Use only real, sourced financial statements, market data, and clearly documented assumptions. Until real data is collected, use placeholders such as `Input required` instead of invented numbers.
 
-## Model Structure
+## Modeling Standards
 
-Recommended workbook tabs:
+Use a consistent style throughout the workbook:
 
-- `Cover`
-- `Sources`
-- `Historical Financials`
-- `Assumptions`
-- `Income Statement`
-- `Balance Sheet`
-- `Cash Flow Statement`
-- `DCF Valuation`
-- `WACC`
-- `Comparable Companies`
-- `Sensitivity Analysis`
-- `Charts`
+- Blue font: hardcoded inputs and assumptions
+- Black font: formulas
+- Green font: links to another sheet
+- Yellow fill: key user inputs
+- Light gray fill: historical periods
+- Light blue fill: forecast periods
+- Red text: error checks or warnings
 
-## Income Statement Forecast
+Keep formulas simple and auditable. Avoid hardcoded numbers inside formulas unless they are clearly labeled constants, such as `365` days or `12` months.
 
-Build the income statement forecast from historical revenue, cost, expense, and profit data.
+## Workbook Structure
 
-Suggested steps:
+Create the workbook with these sheets in this exact order:
 
-1. Input historical revenue by segment if available.
-2. Calculate historical revenue growth.
-3. Forecast revenue using explicit growth assumptions.
-4. Forecast gross profit using gross margin assumptions.
-5. Forecast selling, general, and administrative expenses as a percentage of revenue.
-6. Forecast operating profit and operating margin.
-7. Forecast interest income, interest expense, and other income if material.
-8. Forecast tax expense using an effective tax rate.
-9. Calculate net income and net margin.
+1. `Cover`
+2. `Raw_Financials`
+3. `Assumptions`
+4. `Income_Statement`
+5. `Balance_Sheet`
+6. `Cash_Flow`
+7. `DCF`
+8. `Comps`
+9. `Sensitivity`
+10. `Charts`
+11. `Output_Summary`
 
-Key checks:
+## 1. Cover
 
-- Revenue growth assumptions should be explainable.
-- Margins should be consistent with historical performance and business drivers.
-- Forecasts should not rely on unsupported assumptions.
+### Purpose
 
-## Balance Sheet Forecast
+The `Cover` sheet introduces the model and helps a reviewer understand what the workbook is, who created it, and how it should be used.
 
-Build the balance sheet forecast using operating drivers and historical ratios.
+### Required Inputs
 
-Suggested steps:
+- Project title
+- Company name
+- Ticker
+- Exchange
+- Author name
+- Date created
+- Last updated date
+- Model version
+- Disclaimer that the model is for educational and portfolio purposes only
+- Source list summary
 
-1. Forecast working capital accounts such as accounts receivable, inventory, and accounts payable.
-2. Use days sales outstanding, inventory days, and payable days where appropriate.
-3. Forecast property, plant, and equipment using capital expenditure and depreciation assumptions.
-4. Forecast debt balances using repayment and new borrowing assumptions.
-5. Forecast cash as the balancing item or link it to the cash flow statement.
-6. Forecast retained earnings using prior retained earnings plus net income minus dividends.
+### Key Formulas
 
-Key checks:
+This sheet should mostly contain labels and links. Useful formulas include:
 
-- Total assets must equal total liabilities plus equity.
-- Working capital assumptions should align with the business model.
-- Debt and cash balances should be linked consistently across statements.
+```text
+=TODAY()
+=Output_Summary!target_price_cell
+=Output_Summary!recommendation_cell
+```
 
-## Cash Flow Forecast
+Use links to bring the final valuation conclusion from `Output_Summary` into the cover page.
 
-Build the cash flow statement using the indirect method.
+### Checks
 
-Suggested steps:
+- The model date is current.
+- The company name and ticker match across all sheets.
+- The version number is updated after major changes.
+- The disclaimer is visible.
 
-1. Start with net income.
-2. Add back non-cash expenses such as depreciation and amortization.
-3. Adjust for changes in working capital.
-4. Subtract capital expenditures.
-5. Include debt issuance, debt repayment, dividends, and other financing items.
-6. Calculate net change in cash.
-7. Link ending cash to the balance sheet.
+### Common Mistakes To Avoid
 
-Key checks:
+- Leaving the cover page blank.
+- Writing an investment recommendation before the analysis is complete.
+- Forgetting to update the date or version.
+- Adding decorative content that makes the workbook look less professional.
 
-- Ending cash should match the balance sheet.
-- Free cash flow should be clearly defined.
-- Capital expenditures should be linked to growth and asset requirements.
+## 2. Raw_Financials
 
-## DCF Valuation
+### Purpose
 
-Use a discounted cash flow model to estimate intrinsic equity value.
+The `Raw_Financials` sheet stores historical financial data exactly as collected from official sources. This sheet should act as the source-of-truth for historical income statement, balance sheet, and cash flow data.
 
-Suggested steps:
+### Required Inputs
 
-1. Calculate free cash flow to the firm.
-2. Forecast explicit free cash flows for a reasonable forecast period.
-3. Estimate WACC.
-4. Estimate terminal value.
-5. Discount forecast free cash flows and terminal value to present value.
-6. Add non-operating assets if applicable.
-7. Subtract net debt and other claims.
-8. Divide equity value by diluted shares outstanding to estimate value per share.
+- Historical fiscal years
+- Revenue
+- Gross profit
+- Operating profit
+- Net income
+- Total assets
+- Total equity
+- Total debt
+- Cash
+- Operating cash flow
+- Capital expenditure
+- Free cash flow, if reported or calculated separately
+- Source notes for each data set
 
-Key checks:
+These inputs can come from `01_fpt_valuation/data/financial_statements_template.csv` after the placeholder row is replaced with real sourced data.
 
-- Free cash flow should reconcile with the three-statement model.
-- Valuation assumptions should be visible and easy to change.
-- The model should separate operating value from non-operating adjustments.
+### Key Formulas
 
-## WACC
+Keep raw reported data as hardcoded sourced inputs. Add helper calculations only when useful:
 
-Estimate the weighted average cost of capital using market-based assumptions where possible.
+```text
+Gross Margin = Gross Profit / Revenue
+Operating Margin = Operating Profit / Revenue
+Net Margin = Net Income / Revenue
+Revenue Growth = Current Year Revenue / Prior Year Revenue - 1
+Free Cash Flow = Operating Cash Flow - Capital Expenditure
+Debt / Equity = Total Debt / Total Equity
+```
 
-Suggested components:
+### Checks
 
-- Risk-free rate
-- Equity risk premium
-- Beta
-- Cost of equity
-- Pre-tax cost of debt
+- Historical years are in chronological order.
+- Every historical number has a source.
+- Free cash flow calculation is consistent across all years.
+- Units are consistent, such as VND million, VND billion, or VND trillion.
+- Reported figures tie to annual reports or filings.
+
+### Common Mistakes To Avoid
+
+- Mixing units across years.
+- Typing numbers without source notes.
+- Changing raw reported numbers to make ratios look cleaner.
+- Combining fiscal-year and calendar-year data without explanation.
+- Treating cash outflow capex as positive in one place and negative in another without consistency.
+
+## 3. Assumptions
+
+### Purpose
+
+The `Assumptions` sheet centralizes all forecast and valuation assumptions so the model is easy to audit and update.
+
+### Required Inputs
+
+- Forecast period
+- Revenue growth assumptions
+- Gross margin assumptions
+- Operating margin assumptions
 - Tax rate
-- After-tax cost of debt
-- Market value of equity
-- Market value of debt
-- Target capital structure
+- Depreciation and amortization assumptions
+- Capital expenditure assumptions
+- Working capital assumptions
+- Debt assumptions
+- Cash assumptions
+- WACC inputs
+- Terminal growth rate
+- Exit multiple, if used
+- Diluted shares outstanding
+- Current share price
 
-Formula:
+These inputs can be documented using `01_fpt_valuation/data/assumptions_template.csv`.
 
-```text
-WACC = (E / (D + E)) * Cost of Equity + (D / (D + E)) * Cost of Debt * (1 - Tax Rate)
-```
+### Key Formulas
 
-Document the source for every WACC input.
-
-## Terminal Value
-
-Estimate terminal value using one or both of the following methods:
-
-- Gordon growth method
-- Exit multiple method
-
-Gordon growth formula:
+Useful formulas include:
 
 ```text
-Terminal Value = Final Year Free Cash Flow * (1 + Terminal Growth Rate) / (WACC - Terminal Growth Rate)
+Cost of Equity = Risk-Free Rate + Beta * Equity Risk Premium
+After-Tax Cost of Debt = Pre-Tax Cost of Debt * (1 - Tax Rate)
+WACC = Equity Weight * Cost of Equity + Debt Weight * After-Tax Cost of Debt
 ```
 
-Key checks:
+### Checks
 
-- Terminal growth should not exceed a reasonable long-term economic growth assumption.
-- Terminal value should be reviewed as a percentage of total enterprise value.
-- Exit multiple assumptions should be supported by comparable company analysis.
+- Every assumption has a source or explanation.
+- Forecast assumptions are linked to operating drivers, not arbitrary percentages.
+- WACC components reconcile to the `DCF` sheet.
+- Terminal growth is below WACC.
+- Shares outstanding and current price are sourced.
 
-## Sensitivity Analysis
+### Common Mistakes To Avoid
 
-Build sensitivity tables to test how valuation changes under different assumptions.
+- Hardcoding assumptions directly inside forecast formulas.
+- Using aggressive growth assumptions without explanation.
+- Forgetting to update WACC after changing debt or equity assumptions.
+- Using a terminal growth rate that is higher than WACC.
+- Mixing nominal and real assumptions without explanation.
 
-Recommended sensitivities:
+## 4. Income_Statement
 
-- WACC vs. terminal growth rate
+### Purpose
+
+The `Income_Statement` sheet shows historical and forecast profitability. It should explain how revenue becomes operating profit and net income.
+
+### Required Inputs
+
+- Historical income statement line items linked from `Raw_Financials`
+- Forecast revenue growth assumptions linked from `Assumptions`
+- Gross margin assumptions
+- Operating expense assumptions
+- Tax rate assumptions
+- Interest income and expense assumptions, if modeled
+
+### Key Formulas
+
+```text
+Revenue = Prior Year Revenue * (1 + Revenue Growth)
+Gross Profit = Revenue * Gross Margin
+Operating Expenses = Revenue * Operating Expense %
+Operating Profit = Gross Profit - Operating Expenses
+Operating Margin = Operating Profit / Revenue
+Tax Expense = Profit Before Tax * Effective Tax Rate
+Net Income = Profit Before Tax - Tax Expense
+Net Margin = Net Income / Revenue
+```
+
+### Checks
+
+- Historical revenue ties to `Raw_Financials`.
+- Forecast revenue growth links to `Assumptions`.
+- Margins are calculated consistently across historical and forecast periods.
+- Net income links to `Balance_Sheet` retained earnings and `Cash_Flow`.
+- Negative tax or unusual margin movements are explained.
+
+### Common Mistakes To Avoid
+
+- Forecasting revenue without a visible driver.
+- Forgetting to link net income to the cash flow statement.
+- Applying tax rate to operating profit instead of profit before tax.
+- Mixing margin formulas and absolute expense formulas without clarity.
+- Leaving unexplained jumps in margin assumptions.
+
+## 5. Balance_Sheet
+
+### Purpose
+
+The `Balance_Sheet` sheet forecasts the company’s financial position. It should show how assets, liabilities, and equity evolve over time.
+
+### Required Inputs
+
+- Historical balance sheet items linked from `Raw_Financials`
+- Cash
+- Accounts receivable, if available
+- Inventory, if relevant
+- Other current assets
+- Property, plant, and equipment
+- Total assets
+- Accounts payable, if available
+- Debt
+- Other liabilities
+- Total equity
+- Retained earnings
+
+### Key Formulas
+
+```text
+Accounts Receivable = Revenue / 365 * Days Sales Outstanding
+Inventory = Cost of Goods Sold / 365 * Inventory Days
+Accounts Payable = Cost of Goods Sold / 365 * Payable Days
+Ending PP&E = Beginning PP&E + Capital Expenditure - Depreciation
+Retained Earnings = Prior Year Retained Earnings + Net Income - Dividends
+Total Assets = Cash + Current Assets + Non-Current Assets
+Total Liabilities And Equity = Total Liabilities + Total Equity
+Balance Check = Total Assets - Total Liabilities And Equity
+```
+
+### Checks
+
+- Balance sheet balances in every year.
+- Cash links to the ending cash balance from `Cash_Flow`.
+- Debt links to financing assumptions.
+- Retained earnings links to net income and dividends.
+- Working capital accounts are consistent with revenue and cost assumptions.
+
+### Common Mistakes To Avoid
+
+- Forcing cash to make the balance sheet balance without understanding the issue.
+- Forgetting to link depreciation to PP&E.
+- Forecasting balance sheet accounts as flat numbers without a driver.
+- Ignoring debt repayment or new borrowing assumptions.
+- Leaving balance checks unresolved.
+
+## 6. Cash_Flow
+
+### Purpose
+
+The `Cash_Flow` sheet converts accounting earnings into cash flow. It should support free cash flow calculations used in the DCF.
+
+### Required Inputs
+
+- Net income from `Income_Statement`
+- Depreciation and amortization
+- Working capital changes from `Balance_Sheet`
+- Capital expenditure
+- Debt issuance or repayment
+- Dividends, if modeled
+- Beginning cash balance
+
+### Key Formulas
+
+```text
+Operating Cash Flow = Net Income + D&A - Change In Net Working Capital
+Free Cash Flow To Firm = EBIT * (1 - Tax Rate) + D&A - Capex - Change In Net Working Capital
+Net Change In Cash = Cash From Operations + Cash From Investing + Cash From Financing
+Ending Cash = Beginning Cash + Net Change In Cash
+Cash Flow Check = Ending Cash - Balance_Sheet Ending Cash
+```
+
+### Checks
+
+- Net income links from `Income_Statement`.
+- Ending cash ties to `Balance_Sheet`.
+- Capital expenditure sign convention is consistent.
+- Free cash flow used in `DCF` is clearly defined.
+- Working capital changes are calculated from balance sheet movements.
+
+### Common Mistakes To Avoid
+
+- Treating capex as positive in one formula and negative in another.
+- Double-counting depreciation.
+- Using net income instead of EBIT after tax for free cash flow to firm.
+- Forgetting working capital changes.
+- Linking DCF free cash flow to the wrong cash flow line.
+
+## 7. DCF
+
+### Purpose
+
+The `DCF` sheet estimates intrinsic value using forecast free cash flows, WACC, and terminal value.
+
+### Required Inputs
+
+- Free cash flow to firm from `Cash_Flow`
+- WACC from `Assumptions`
+- Terminal growth rate from `Assumptions`
+- Exit multiple, if used
+- Net debt
+- Non-operating assets, if applicable
+- Diluted shares outstanding
+- Current share price
+
+### Key Formulas
+
+```text
+Discount Factor = 1 / (1 + WACC) ^ Year Number
+PV Of Free Cash Flow = Free Cash Flow * Discount Factor
+Terminal Value = Final Year FCF * (1 + Terminal Growth Rate) / (WACC - Terminal Growth Rate)
+PV Of Terminal Value = Terminal Value * Final Year Discount Factor
+Enterprise Value = Sum Of PV FCF + PV Of Terminal Value
+Equity Value = Enterprise Value - Net Debt + Non-Operating Assets
+Implied Share Price = Equity Value / Diluted Shares Outstanding
+Upside / Downside = Implied Share Price / Current Share Price - 1
+```
+
+### Checks
+
+- WACC is greater than terminal growth rate.
+- Terminal value is reviewed as a percentage of enterprise value.
+- Free cash flow links correctly from `Cash_Flow`.
+- Net debt equals total debt minus cash.
+- Implied share price links to `Output_Summary`.
+
+### Common Mistakes To Avoid
+
+- Using free cash flow to equity in an enterprise value DCF.
+- Forgetting to subtract net debt.
+- Using an unsupported terminal growth rate.
+- Letting terminal value dominate the valuation without commentary.
+- Hardcoding WACC or terminal value directly in the DCF sheet.
+
+## 8. Comps
+
+### Purpose
+
+The `Comps` sheet compares FPT with relevant listed peers. It helps assess valuation multiples, growth, profitability, and market positioning.
+
+### Required Inputs
+
+- Peer company names
+- Tickers
+- Exchange or country
+- Market capitalization
+- Enterprise value
+- Revenue
+- EBITDA or operating profit
+- Net income
+- Revenue growth
+- Operating margin
+- P/E
+- EV/Revenue
+- EV/EBITDA or EV/EBIT
+- Source notes
+
+### Key Formulas
+
+```text
+Enterprise Value = Market Capitalization + Total Debt - Cash
+P/E = Market Capitalization / Net Income
+EV/Revenue = Enterprise Value / Revenue
+EV/EBITDA = Enterprise Value / EBITDA
+EV/EBIT = Enterprise Value / Operating Profit
+Median Multiple = MEDIAN(peer multiple range)
+Implied Equity Value = Implied Enterprise Value - Net Debt
+Implied Share Price = Implied Equity Value / Diluted Shares Outstanding
+```
+
+### Checks
+
+- Peer companies are relevant and explained.
+- Market data dates are consistent.
+- Multiples are calculated using the same fiscal period.
+- Negative or unusual multiples are flagged.
+- Median and average multiples exclude inappropriate outliers when justified.
+
+### Common Mistakes To Avoid
+
+- Comparing companies with very different business models without explanation.
+- Mixing trailing and forward multiples.
+- Using stale market capitalization data.
+- Ignoring currency differences.
+- Keeping negative multiples in averages without review.
+
+## 9. Sensitivity
+
+### Purpose
+
+The `Sensitivity` sheet shows how valuation changes when key assumptions change. It demonstrates that the investment conclusion depends on assumptions, not a single point estimate.
+
+### Required Inputs
+
+- Base case implied share price from `DCF`
+- WACC range
+- Terminal growth range
+- Revenue growth range
+- Operating margin range
+- Exit multiple range, if used
+
+### Key Formulas
+
+Use Excel data tables or linked formulas for sensitivity outputs:
+
+```text
+Value Per Share = DCF Implied Share Price Under Selected Assumptions
+Upside / Downside = Sensitized Share Price / Current Share Price - 1
+```
+
+Recommended tables:
+
+- WACC vs. terminal growth
 - Revenue growth vs. operating margin
 - Exit multiple vs. WACC
-- Terminal growth vs. long-term margin
 
-Key checks:
+### Checks
 
-- Sensitivity tables should link directly to the valuation model.
-- Outputs should show value per share, enterprise value, or equity value.
-- Clearly highlight the base case.
+- Base case in the sensitivity table matches the `DCF` base case.
+- Sensitivity ranges are reasonable and symmetrical where possible.
+- Output cells link to the valuation model.
+- Formatting makes upside and downside easy to read.
 
-## Modeling Best Practices
+### Common Mistakes To Avoid
 
-- Use consistent color coding for inputs, formulas, and links.
-- Keep assumptions on a dedicated tab.
-- Avoid hardcoded numbers inside formulas.
-- Add source notes for all historical data.
-- Use error checks for balance sheet balance, cash flow linkage, and valuation outputs.
-- Keep the model simple enough for another analyst to audit.
+- Hardcoding sensitivity outputs.
+- Making ranges too narrow to be useful.
+- Making ranges so wide they become unrealistic.
+- Forgetting to label the base case.
+- Breaking data tables by moving linked input cells.
+
+## 10. Charts
+
+### Purpose
+
+The `Charts` sheet presents the model visually. It should help a reviewer quickly understand growth, profitability, cash flow, valuation, and sensitivity.
+
+### Required Inputs
+
+- Revenue history and forecast
+- Operating profit and margin
+- Net income and net margin
+- Free cash flow
+- DCF valuation bridge
+- Sensitivity outputs
+- Comparable company multiples
+
+### Key Formulas
+
+Charts should link to clean chart ranges. Helpful supporting formulas include:
+
+```text
+Chart Revenue = Income_Statement revenue line
+Chart Operating Margin = Income_Statement operating margin line
+Chart FCF = Cash_Flow free cash flow line
+Chart Valuation Output = DCF valuation bridge lines
+```
+
+### Checks
+
+- Charts update automatically when assumptions change.
+- Historical and forecast periods are visually distinct.
+- Chart titles are clear.
+- Units are labeled.
+- Axes are readable.
+
+### Common Mistakes To Avoid
+
+- Creating charts from messy ranges.
+- Forgetting to label units.
+- Using too many colors.
+- Making charts that do not support the investment thesis.
+- Showing forecast data without distinguishing it from historical data.
+
+## 11. Output_Summary
+
+### Purpose
+
+The `Output_Summary` sheet is the final dashboard-style summary for the model. It should communicate the valuation conclusion clearly and professionally.
+
+### Required Inputs
+
+- Current share price
+- DCF implied share price
+- Comps implied share price
+- Valuation range
+- Upside or downside
+- Recommendation placeholder
+- Key assumptions
+- Key risks
+- Main valuation charts
+
+### Key Formulas
+
+```text
+Valuation Range Low = MIN(selected valuation outputs)
+Valuation Range High = MAX(selected valuation outputs)
+Base Case Target Price = DCF base case or weighted valuation output
+Upside / Downside = Base Case Target Price / Current Share Price - 1
+```
+
+If using a blended valuation:
+
+```text
+Blended Value = DCF Value * DCF Weight + Comps Value * Comps Weight
+```
+
+### Checks
+
+- Summary outputs tie to `DCF`, `Comps`, and `Sensitivity`.
+- Recommendation is supported by valuation and risk analysis.
+- Key assumptions match the `Assumptions` sheet.
+- The final output is understandable without reviewing every sheet.
+- No placeholder text remains in the final version.
+
+### Common Mistakes To Avoid
+
+- Manually typing final valuation outputs.
+- Presenting a recommendation without explaining assumptions.
+- Ignoring risks in the summary.
+- Showing too many metrics without a clear takeaway.
+- Leaving broken links or placeholder cells.
+
+## Final Quality Checklist
+
+Before sharing the model, confirm:
+
+- All real data is sourced.
+- No fabricated FPT numbers are included.
+- Historical financials tie to source documents.
+- The balance sheet balances.
+- Ending cash links between `Cash_Flow` and `Balance_Sheet`.
+- DCF free cash flow links correctly.
+- WACC and terminal growth assumptions are documented.
+- Sensitivity tables update correctly.
+- Output summary links to model outputs.
+- The workbook is readable, professional, and easy to audit.
