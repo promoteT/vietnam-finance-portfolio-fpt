@@ -47,6 +47,22 @@ vietnam-finance-portfolio/
 └── docs/
 ```
 
+## How to Run the Python Analysis
+
+Install dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+Run the price analysis script from the project root:
+
+```bash
+python 01_fpt_valuation/notebooks/price_analysis_template.py
+```
+
+Before running real analysis, replace the placeholder row in `01_fpt_valuation/data/price_data_template.csv` with real sourced price data.
+
 ## Project Roadmap
 
 ### Phase 1: Repository Setup
