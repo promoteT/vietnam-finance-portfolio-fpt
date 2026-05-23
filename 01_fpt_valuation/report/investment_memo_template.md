@@ -7,6 +7,9 @@ The analysis below uses only the current project files:
 - `01_fpt_valuation/data/financial_statements_fpt.csv`
 - `01_fpt_valuation/output/financial_analysis_output.csv`
 - `01_fpt_valuation/output/price_analysis_output.csv`
+- `01_fpt_valuation/output/dcf_model_output.csv`
+- `01_fpt_valuation/output/dcf_sensitivity_output.csv`
+- `01_fpt_valuation/data/assumptions_fpt.csv`
 - `01_fpt_valuation/output/charts/`
 
 All financial statement values are in **billion VND** unless otherwise stated.
@@ -19,7 +22,7 @@ Profitability remained resilient across the period. In 2025, gross margin was **
 
 The stock price data covers **1,153 trading days** from **2021-01-04 to 2025-11-28**. Over this period, the closing price increased from **60.20** to **97.10** in the source workbook's price unit, producing a cumulative return of **61.30%**. Maximum drawdown during the period was **-43.62%**.
 
-This is not a final buy, hold, or sell recommendation. The next major workstream is to complete a DCF model, comparable company analysis, sensitivity analysis, and source review.
+This is not a final buy, hold, or sell recommendation. A first-pass simplified DCF has been prepared, but the valuation still requires WACC, tax-rate, D&A, working capital, share-count, and comparable company refinement before it can support a final recommendation.
 
 ## 2. Company Overview
 
@@ -118,23 +121,81 @@ The price dataset uses the workbook column `Giá đóng cửa (nghìn VNĐ)`, so
 - Current operating profit is not yet adjusted EBIT, so valuation work may require normalization.
 - The dataset is first-pass and should be manually reviewed against source documents before final modeling.
 
-## 9. Valuation Work Still Needed
+## 9. First-Pass DCF Valuation
+
+The project now includes a first-pass simplified DCF model. This model is useful as an early valuation framework, but it should not be treated as a final valuation.
+
+### Forecast Period
+
+The explicit forecast period is **2026 to 2030**, based on `assumptions_fpt.csv`.
+
+### Key Assumptions
+
+| Assumption | Base case |
+|---|---:|
+| Revenue growth | 12% |
+| Operating margin | 18% |
+| Capex as % of revenue | 7% |
+| Terminal growth rate | 3% |
+| Discount rate | 12% |
+| Temporary tax rate | 20% |
+
+The model uses 2025 as the latest historical year. It forecasts revenue using the base-case revenue growth assumption, estimates operating profit using operating margin, applies tax to operating profit, subtracts capex as a positive cash outflow, and discounts free cash flow to firm.
+
+### Temporary Tax-Rate Warning
+
+The model uses a **temporary 20% tax rate** because `tax_rate` is currently marked as `TBD` in `assumptions_fpt.csv`. This is a placeholder only, not company guidance. The tax rate should be replaced after extracting profit before tax and tax expense from the source reports.
+
+### Base-Case Valuation Output
+
+| Valuation item | Value |
+|---|---:|
+| Base-case enterprise value | 85,319.518 billion VND |
+| Base-case equity value | 74,768.137 billion VND |
+
+The equity value is calculated as enterprise value plus cash minus total debt, using the latest historical cash and total debt values from the dataset.
+
+### Sensitivity Analysis Summary
+
+The first-pass sensitivity analysis tests discount rates of **10%**, **12%**, and **14%**, and terminal growth rates of **2%**, **3%**, and **4%**.
+
+| Sensitivity output | Equity value |
+|---|---:|
+| Lowest sensitivity equity value | 54,422.368 billion VND |
+| Base-case equity value | 74,768.137 billion VND |
+| Highest sensitivity equity value | 115,249.855 billion VND |
+
+The sensitivity range is wide, which is expected for an early-stage DCF where the discount rate, terminal growth, tax rate, D&A, working capital, and share count still need refinement.
+
+### Important Limitations
+
+- This is a first-pass simplified DCF, not a final valuation.
+- WACC has not been fully calculated; the discount rate is a placeholder assumption.
+- The tax rate is temporary because `tax_rate` is still `TBD`.
+- D&A is not yet modeled separately.
+- Working capital is not yet modeled separately.
+- Free cash flow to firm is simplified as NOPAT minus capex.
+- Share count is not yet included, so the model does not produce an implied value per share.
+- Comparable company analysis is still needed to cross-check the DCF output.
+
+## 10. Valuation Work Still Needed
 
 Before forming a final investment view, the project still needs:
 
-- DCF forecast assumptions for revenue growth, margins, working capital, capex, and tax rate.
-- WACC estimation.
-- Terminal value calculation.
+- Refinement of DCF forecast assumptions for revenue growth, margins, working capital, capex, and tax rate.
+- WACC estimation to replace the placeholder discount rate.
+- Terminal value review.
 - Comparable company peer set and trading multiples.
-- Sensitivity analysis for WACC, terminal growth, revenue growth, and margin assumptions.
+- Expanded sensitivity analysis for WACC, terminal growth, revenue growth, and margin assumptions.
 - Review of whether net operating profit should be adjusted into EBIT.
 - Review of total debt, cash, and non-operating assets for the equity value bridge.
 - Reconciliation of free cash flow to a valuation-ready free cash flow to firm calculation.
+- Share-count review to estimate implied value per share.
 
-## 10. Preliminary View
+## 11. Preliminary View
 
 The first-pass data shows a company with strong historical growth, resilient profitability, high ROE, positive free cash flow, and meaningful stock price appreciation over the available market data period.
 
-However, this memo is intentionally pre-valuation. A final buy, hold, or sell recommendation should not be made until the DCF model, comparable company analysis, sensitivity analysis, and source review are complete.
+However, the current valuation work is still simplified. A final buy, hold, or sell recommendation should not be made until the DCF model is refined, comparable company analysis is completed, sensitivity analysis is expanded, and source review is complete.
 
-Preliminary research stance: **financial profile appears strong, but valuation conclusion is pending**.
+Preliminary research stance: **financial profile appears strong, but final valuation conclusion is pending**.
