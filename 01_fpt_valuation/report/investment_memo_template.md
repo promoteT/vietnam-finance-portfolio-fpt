@@ -1,153 +1,140 @@
-# FPT Valuation & Investment Research
+# FPT Corporation First-Pass Investment Research Memo
 
-## Investment Memo Template
+This memo is a first-pass equity research draft for the **FPT Valuation & Investment Research** project. It is prepared before completing a DCF valuation, comparable company analysis, or final investment recommendation.
 
-This template is for writing a structured investment memo on FPT Corporation. Use only real data from reliable public sources. Do not fabricate financial data or assumptions.
+The analysis below uses only the current project files:
 
-## Company Overview
+- `01_fpt_valuation/data/financial_statements_fpt.csv`
+- `01_fpt_valuation/output/financial_analysis_output.csv`
+- `01_fpt_valuation/output/price_analysis_output.csv`
+- `01_fpt_valuation/output/charts/`
 
-Summarize the company, its history, major business segments, geographic exposure, and strategic positioning.
+All financial statement values are in **billion VND** unless otherwise stated.
 
-Suggested items to include:
+## 1. Executive Summary
 
-- Company name and ticker
-- Exchange listing
-- Business segments
-- Main markets
-- Recent strategic developments
-- Sources used
+FPT Corporation delivered strong financial growth over the 2021-2025 period based on the current extracted dataset. Revenue increased from **35,657.263 billion VND in 2021** to **70,112.825 billion VND in 2025**, representing a **2021-2025 revenue CAGR of 18.42%**. Net income increased from **5,349.301 billion VND** to **11,232.339 billion VND**, representing a **net income CAGR of 20.38%**.
 
-## Business Model
+Profitability remained resilient across the period. In 2025, gross margin was **36.92%**, operating margin was **18.47%**, and net margin was **16.02%**. ROE was **25.68%** in 2025.
 
-Explain how the company generates revenue and profit.
+The stock price data covers **1,153 trading days** from **2021-01-04 to 2025-11-28**. Over this period, the closing price increased from **60.20** to **97.10** in the source workbook's price unit, producing a cumulative return of **61.30%**. Maximum drawdown during the period was **-43.62%**.
 
-Suggested items to include:
+This is not a final buy, hold, or sell recommendation. The next major workstream is to complete a DCF model, comparable company analysis, sensitivity analysis, and source review.
 
-- Core products and services
-- Customer groups
-- Pricing model
-- Competitive advantages
-- Cost structure
-- Capital intensity
+## 2. Company Overview
 
-## Revenue Drivers
+This memo covers FPT Corporation using consolidated financial statement data and FPT/HOSE market price data already stored in the project repository.
 
-Identify the main drivers of revenue growth.
+At this stage, the memo does not add business facts beyond the available project files. The current dataset supports financial trend analysis, profitability review, leverage review, cash flow analysis, and historical stock price performance analysis.
 
-Suggested items to include:
+## 3. Business Performance 2021-2025
 
-- Segment revenue growth
-- Volume and pricing drivers
-- Contract wins or backlog
-- Domestic vs. international contribution
-- Industry demand trends
-- FX or macroeconomic exposure
+Revenue grew every year from 2021 to 2025:
 
-## Margin Analysis
+| Year | Revenue | Net income | Revenue growth | Net income growth |
+|---|---:|---:|---:|---:|
+| 2021 | 35,657.263 | 5,349.301 | N/A | N/A |
+| 2022 | 44,009.528 | 6,491.343 | 23.42% | 21.35% |
+| 2023 | 52,617.901 | 7,788.050 | 19.56% | 19.98% |
+| 2024 | 62,848.794 | 9,427.423 | 19.44% | 21.05% |
+| 2025 | 70,112.825 | 11,232.339 | 11.56% | 19.15% |
 
-Analyze historical and expected profitability.
+Revenue growth slowed in 2025 relative to 2022-2024, but net income growth remained stronger than revenue growth in 2025.
 
-Suggested items to include:
+![Revenue and net income](../output/charts/revenue_and_net_income.png)
 
-- Gross margin trends
-- Operating margin trends
-- Net margin trends
-- Segment-level margin differences
-- Cost drivers
-- Operating leverage
+## 4. Profitability Analysis
 
-## Financial Statement Analysis
+FPT's margins were stable across the review period, with gross margin ranging from **36.92% to 39.01%** and net margin ranging from **14.75% to 16.02%**.
 
-Review the income statement, balance sheet, and cash flow statement.
+| Year | Gross margin | Operating margin | Net margin | ROE | ROA |
+|---|---:|---:|---:|---:|---:|
+| 2021 | 38.23% | 17.47% | 15.00% | 24.98% | 9.96% |
+| 2022 | 39.01% | 17.24% | 14.75% | 25.60% | 12.57% |
+| 2023 | 38.62% | 17.32% | 14.80% | 26.02% | 12.92% |
+| 2024 | 37.71% | 17.54% | 15.00% | 26.39% | 13.09% |
+| 2025 | 36.92% | 18.47% | 16.02% | 25.68% | 12.74% |
 
-Suggested items to include:
+The 2025 operating margin and net margin were the highest in the current five-year dataset. ROE remained above **24%** in each year from 2021 to 2025.
 
-- Revenue and earnings growth
-- Profitability ratios
-- Working capital trends
-- Debt and liquidity position
-- Cash conversion
-- Return on equity and return on invested capital
+Important caveat: `operating_profit` currently uses net operating profit from FPT's financial statements. It is not yet adjusted EBIT.
 
-## Valuation Approach
+![Margins](../output/charts/margins.png)
 
-Explain the valuation methods used and why they are appropriate.
+![ROE and ROA](../output/charts/roe_roa.png)
 
-Suggested methods:
+## 5. Balance Sheet and Cash Flow Analysis
 
-- Discounted cash flow valuation
-- Comparable company analysis
-- Historical trading multiples
-- Sum-of-the-parts valuation, if relevant
+Total assets increased from **53,697.941 billion VND in 2021** to **88,141.992 billion VND in 2025**. Total equity increased from **21,417.985 billion VND** to **43,748.041 billion VND**.
 
-## DCF Assumptions
+Debt-to-equity improved materially from **93.83% in 2021** to **48.17% in 2025**, although total debt increased in 2025 after declining from the 2021 level in 2022.
 
-Document the main DCF assumptions clearly.
+| Year | Total debt | Cash | Debt-to-equity | Cash-to-debt | Free cash flow |
+|---|---:|---:|---:|---:|---:|
+| 2021 | 20,095.750 | 5,417.845 | 93.83% | 26.96% | 2,928.692 |
+| 2022 | 12,382.175 | 6,440.177 | 48.83% | 52.01% | 1,838.589 |
+| 2023 | 14,045.969 | 8,279.157 | 46.92% | 58.94% | 5,538.844 |
+| 2024 | 14,947.354 | 9,315.440 | 41.84% | 62.32% | 8,428.465 |
+| 2025 | 21,073.487 | 10,522.106 | 48.17% | 49.93% | 5,038.125 |
 
-Suggested items to include:
+Free cash flow was positive in every year in the dataset. It peaked in 2024 at **8,428.465 billion VND** before declining to **5,038.125 billion VND** in 2025.
 
-- Forecast period
-- Revenue growth
-- Operating margin
-- Tax rate
-- Depreciation and amortization
-- Capital expenditure
-- Working capital assumptions
-- WACC
-- Terminal growth rate
+Important caveats: `total_debt` is calculated as short-term borrowings and finance lease liabilities plus long-term borrowings and finance lease liabilities. `capex` is recorded as a negative cash outflow, so `free_cash_flow` is calculated as `operating_cash_flow + capex`.
 
-## Comparable Company Analysis
+![Debt and cash](../output/charts/debt_and_cash.png)
 
-Compare the company with relevant peers.
+## 6. Stock Price Performance
 
-Suggested items to include:
+The current price analysis output covers **2021-01-04 to 2025-11-28**. The first close price in the dataset was **60.20**, and the latest close price was **97.10**.
 
-- Peer selection logic
-- Revenue growth comparison
-- Margin comparison
-- ROE or ROIC comparison
-- EV/Revenue
-- EV/EBITDA
-- P/E
-- Premium or discount explanation
+Key price analysis outputs:
 
-## Key Risks
+- Trading-day rows: **1,153**
+- Cumulative return: **61.30%**
+- Maximum drawdown: **-43.62%**
+- Latest 30-day volatility: **38.84%**
 
-Identify risks that could affect the investment thesis.
+The price dataset uses the workbook column `Giá đóng cửa (nghìn VNĐ)`, so the close price is in thousand VND unless later converted.
 
-Suggested items to include:
+![Stock price](../output/charts/stock_price.png)
 
-- Execution risk
-- Customer concentration risk
-- Currency risk
-- Wage inflation
-- Technology disruption
-- Regulatory risk
-- Valuation risk
-- Macroeconomic risk
+![Cumulative return](../output/charts/cumulative_return.png)
 
-## Investment Conclusion
+## 7. Key Investment Strengths
 
-Summarize the investment view.
+- Consistent revenue growth from 2021 to 2025.
+- Net income grew faster than revenue over the full period, with a 2021-2025 CAGR of **20.38%**.
+- Margins remained stable, and 2025 net margin reached **16.02%**.
+- ROE remained above **24%** in every year in the dataset.
+- Free cash flow was positive in every year from 2021 to 2025.
+- Cash increased from **5,417.845 billion VND** in 2021 to **10,522.106 billion VND** in 2025.
 
-Suggested items to include:
+## 8. Key Risks
 
-- Recommendation
-- Target price or valuation range
-- Upside or downside to current price
-- Key thesis points
-- Main risks to the thesis
-- Final conclusion
+- Revenue growth slowed to **11.56% in 2025**, below the growth rates reported in 2022-2024.
+- Free cash flow declined from **8,428.465 billion VND in 2024** to **5,038.125 billion VND in 2025**.
+- Total debt increased to **21,073.487 billion VND in 2025**, the highest level in the current dataset.
+- The stock experienced a maximum drawdown of **-43.62%** during the observed period.
+- Current operating profit is not yet adjusted EBIT, so valuation work may require normalization.
+- The dataset is first-pass and should be manually reviewed against source documents before final modeling.
 
-## Source Notes
+## 9. Valuation Work Still Needed
 
-List all sources used in the memo.
+Before forming a final investment view, the project still needs:
 
-Examples:
+- DCF forecast assumptions for revenue growth, margins, working capital, capex, and tax rate.
+- WACC estimation.
+- Terminal value calculation.
+- Comparable company peer set and trading multiples.
+- Sensitivity analysis for WACC, terminal growth, revenue growth, and margin assumptions.
+- Review of whether net operating profit should be adjusted into EBIT.
+- Review of total debt, cash, and non-operating assets for the equity value bridge.
+- Reconciliation of free cash flow to a valuation-ready free cash flow to firm calculation.
 
-- Annual reports
-- Financial statements
-- Investor presentations
-- Stock exchange filings
-- Market data providers
-- Industry reports
+## 10. Preliminary View
+
+The first-pass data shows a company with strong historical growth, resilient profitability, high ROE, positive free cash flow, and meaningful stock price appreciation over the available market data period.
+
+However, this memo is intentionally pre-valuation. A final buy, hold, or sell recommendation should not be made until the DCF model, comparable company analysis, sensitivity analysis, and source review are complete.
+
+Preliminary research stance: **financial profile appears strong, but valuation conclusion is pending**.
