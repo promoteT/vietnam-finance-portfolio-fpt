@@ -193,6 +193,21 @@ Source: HOSE or stock data provider, date range, URL, accessed date
 
 Do not mix VND, thousand VND, million VND, and billion VND without documenting units. If converting units, record the original unit and the converted unit.
 
+## 6. Source Log Template
+
+Use `source_log_template.csv` to record the source for each important number used in the project.
+
+Recommended workflow:
+
+1. Copy `source_log_template.csv` and rename the working file to `source_log.csv`.
+2. Record the source for each important financial statement item, market data item, and valuation assumption.
+3. Include the report year and page number when possible.
+4. Include the URL for online sources.
+5. Use consistent fiscal years across the source log, financial statement data, and model.
+6. Never use unsourced numbers in the final model.
+
+The source log should make it easy for another person to trace a number from the Excel model back to the original report, filing, or data provider.
+
 ## Practical Reminder
 
 The goal is not just to fill a model. The goal is to build a finance portfolio project that another analyst can trust. Clean sourcing, consistent units, and transparent assumptions are part of the work product.
