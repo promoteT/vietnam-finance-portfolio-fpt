@@ -1,86 +1,169 @@
 # FPT Valuation & Investment Research
 
-This project is the first case study in the Vietnam Finance Portfolio. It is designed to support a complete equity research workflow for FPT Corporation, including data collection, price analysis, financial modeling, valuation, and investment memo writing.
+## 1. Project Title
 
-No real FPT financial data is included at this stage. The CSV files in the `data/` folder are templates only. Replace the placeholder rows with real, sourced data before running analysis or building the final valuation.
+**FPT Valuation & Investment Research** is a first-pass equity research and valuation project for FPT Corporation. It is part of a broader finance portfolio for equity research, financial analyst, investment analysis, and consulting-related roles.
 
-## Data Templates
+This project is not final investment advice and does not provide a buy, hold, or sell recommendation.
 
-### `data/financial_statements_template.csv`
+## 2. Objective
 
-Use this file to enter historical financial statement data by year.
+The objective is to demonstrate a practical finance workflow:
 
-Columns include:
+- Source and organize public company data.
+- Build a clean historical financial dataset.
+- Analyze financial performance, profitability, leverage, cash flow, and stock price behavior.
+- Create a first-pass simplified DCF model.
+- Produce charts and an investment memo suitable for a finance portfolio.
 
-- `year`
-- `revenue`
-- `gross_profit`
-- `operating_profit`
-- `net_income`
-- `total_assets`
-- `total_equity`
-- `total_debt`
-- `cash`
-- `operating_cash_flow`
-- `capex`
-- `free_cash_flow`
+## 3. Data Sources
 
-This file connects directly to the Excel valuation model. The historical financials should support the income statement forecast, balance sheet forecast, cash flow forecast, DCF valuation, and comparable company analysis.
+The project uses local source files stored in the repository:
 
-### `data/price_data_template.csv`
+- FPT Corporation annual reports and financial statements in `data/raw/reports/fpt_corporation/`
+- FPT/HOSE market price workbook in `data/market_data/`
+- Working financial dataset: `data/financial_statements_fpt.csv`
+- Working price dataset: `data/price_data_fpt.csv`
+- DCF assumptions: `data/assumptions_fpt.csv`
+- Source log: `data/source_log_fpt.csv`
 
-Use this file to enter historical share price data.
+Raw source PDFs and Excel files should not be manually edited. Extracted data should be recorded in the working CSV files and documented in the source log.
 
-Columns include:
+## 4. Project Structure
 
-- `date`
-- `close_price`
-- `volume`
+```text
+01_fpt_valuation/
+├── data/
+│   ├── financial_statements_fpt.csv
+│   ├── price_data_fpt.csv
+│   ├── assumptions_fpt.csv
+│   ├── source_log_fpt.csv
+│   ├── financial_data_dictionary.md
+│   ├── market_data_dictionary.md
+│   ├── raw/
+│   └── market_data/
+├── model/
+│   └── excel_model_instructions.md
+├── notebooks/
+│   ├── financial_analysis.py
+│   ├── price_analysis_template.py
+│   ├── create_charts.py
+│   └── dcf_model.py
+├── output/
+│   ├── financial_analysis_output.csv
+│   ├── price_analysis_output.csv
+│   ├── dcf_model_output.csv
+│   ├── dcf_sensitivity_output.csv
+│   └── charts/
+└── report/
+    └── investment_memo_template.md
+```
 
-This file supports the Python price analysis workflow in `notebooks/price_analysis_template.py`. The Python script can be used to calculate daily returns, cumulative returns, annualized volatility, and maximum drawdown after the template is filled with real price data.
+## 5. Methodology
 
-Note: the current Python template expects a closing price column. If using this CSV directly, update the script input path and column name mapping as needed.
+The project follows a structured first-pass equity research process:
 
-### `data/assumptions_template.csv`
+1. Extract historical financial data for 2021-2025.
+2. Convert market price data into a clean daily price dataset.
+3. Calculate revenue growth, profit growth, margins, ROA, ROE, leverage, cash-to-debt, and free cash flow margin.
+4. Calculate daily stock returns, cumulative return, rolling 30-day volatility, drawdown, and maximum drawdown.
+5. Generate clean charts using Matplotlib.
+6. Build a first-pass simplified DCF model using base-case assumptions.
+7. Run DCF sensitivity analysis across discount rates and terminal growth rates.
+8. Summarize the findings in an investment research memo.
 
-Use this file to document model assumptions clearly.
+## 6. Key Outputs
 
-Columns include:
+Key output files:
 
-- `assumption`
-- `value`
-- `unit`
-- `explanation`
+- `output/financial_analysis_output.csv`
+- `output/price_analysis_output.csv`
+- `output/dcf_model_output.csv`
+- `output/dcf_sensitivity_output.csv`
+- `output/charts/`
+- `report/investment_memo_template.md`
 
-This file should contain assumptions such as forecast revenue growth, operating margin, tax rate, WACC inputs, terminal growth rate, capital expenditure assumptions, working capital assumptions, and sensitivity case inputs.
+Generated charts include:
 
-## Where To Input Real Data
+- Revenue and net income
+- Profit margins
+- ROE and ROA
+- Debt and cash
+- Stock price
+- Cumulative return
 
-Input real data only inside copies of these templates or clearly named working files in the `data/` folder. Recommended working filenames:
+## 7. Main Findings
 
-- `financial_statements.csv`
-- `price_data.csv`
-- `assumptions.csv`
+Based on the current first-pass analysis:
 
-Keep the template files unchanged so the project always has a clean starting structure.
+- Revenue CAGR 2021-2025: **18.42%**
+- Net income CAGR 2021-2025: **20.38%**
+- Latest ROE: **25.68%**
+- Cumulative stock return: **61.30%**
+- Maximum drawdown: **-43.62%**
+- First-pass DCF equity value: **74,768.137 billion VND**
+- DCF sensitivity equity value range: **54,422.368 to 115,249.855 billion VND**
 
-All real data should include a source reference in the model, memo, or a separate source log. Suitable sources may include annual reports, audited financial statements, investor presentations, stock exchange filings, and reliable market data providers.
+These findings are based on the current project outputs and should be treated as a first-pass analytical view.
 
-## Connection To The Analysis Workflow
+## 8. Limitations
 
-The data templates connect to the rest of the project as follows:
+This is a first-pass valuation project, not a final investment recommendation.
 
-- Financial statement data feeds the Excel model in `model/`.
-- Assumption data supports forecast drivers, WACC, terminal value, and sensitivity analysis.
-- Price data feeds the Python analysis script in `notebooks/`.
-- Python analysis outputs should be exported to `output/`.
-- Valuation conclusions and research insights should be summarized in `report/investment_memo_template.md`.
+Important items still requiring refinement:
 
-## Recommended Workflow
+- Tax rate
+- WACC
+- D&A
+- Working capital
+- Share count and value per share
+- Comparable company analysis
+- Adjusted EBIT review
+- Detailed source review and model audit
 
-1. Copy each template into a working CSV file.
-2. Replace placeholder rows with real, sourced data.
-3. Use the price data file in the Python analysis script.
-4. Use the financial statement and assumptions files to build the Excel valuation model.
-5. Export charts, tables, and analysis outputs into `output/`.
-6. Write the final investment memo in `report/`.
+The DCF model is simplified and currently uses a temporary tax rate because `tax_rate` is marked as `TBD` in `data/assumptions_fpt.csv`.
+
+## 9. How to Run
+
+From the project root, install dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+Run financial analysis:
+
+```bash
+python 01_fpt_valuation/notebooks/financial_analysis.py
+```
+
+Run price analysis:
+
+```bash
+python 01_fpt_valuation/notebooks/price_analysis_template.py
+```
+
+Run the first-pass DCF model and sensitivity analysis:
+
+```bash
+python 01_fpt_valuation/notebooks/dcf_model.py
+```
+
+Generate charts:
+
+```bash
+python 01_fpt_valuation/notebooks/create_charts.py
+```
+
+## 10. Skills Demonstrated
+
+- Financial statement data extraction and structuring
+- Source logging and data documentation
+- Python data analysis with pandas and NumPy
+- Financial ratio analysis
+- Stock return and drawdown analysis
+- DCF modeling logic
+- Sensitivity analysis
+- Chart generation with Matplotlib
+- Investment memo writing
+- Professional project organization for a finance portfolio
