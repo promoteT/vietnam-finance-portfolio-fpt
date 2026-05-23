@@ -74,6 +74,19 @@ Each assumption should have a source, historical basis, or clear explanation.
 
 ## 3. How To Input Data Into CSV Templates
 
+Template files are reusable structure files. Keep them unchanged so the project always has a clean starting point.
+
+The `*_fpt.csv` files are the real working files for this project:
+
+- `financial_statements_fpt.csv`
+- `price_data_fpt.csv`
+- `assumptions_fpt.csv`
+- `source_log_fpt.csv`
+
+Enter real sourced FPT data into the `*_fpt.csv` files only. Do not add real data directly to the template files.
+
+Raw source PDFs and Excel files should not be edited manually. Use them as source documents, then record extracted values in the working CSV files and document sources in `source_log_fpt.csv`.
+
 ### `financial_statements_template.csv`
 
 Use this file for annual historical financial statement data.
