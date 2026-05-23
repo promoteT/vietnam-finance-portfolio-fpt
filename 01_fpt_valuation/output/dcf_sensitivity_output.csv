@@ -1,0 +1,10 @@
+section,discount_rate_case,discount_rate,terminal_growth_case,terminal_growth_rate,enterprise_value,equity_value,notes
+first-pass simplified DCF sensitivity,discount_rate_low,0.1,terminal_growth_minus_1pct,0.019999999999999997,99779.43726043474,89228.05626043474,Sensitivity recalculates enterprise value and equity value; not a final valuation.
+first-pass simplified DCF sensitivity,discount_rate_low,0.1,terminal_growth_base,0.03,110931.6368050186,100380.25580501859,Sensitivity recalculates enterprise value and equity value; not a final valuation.
+first-pass simplified DCF sensitivity,discount_rate_low,0.1,terminal_growth_plus_1pct,0.04,125801.23619779707,115249.8551977971,Sensitivity recalculates enterprise value and equity value; not a final valuation.
+first-pass simplified DCF sensitivity,discount_rate_base,0.12,terminal_growth_minus_1pct,0.019999999999999997,78862.90555999998,68311.52455999999,Sensitivity recalculates enterprise value and equity value; not a final valuation.
+first-pass simplified DCF sensitivity,discount_rate_base,0.12,terminal_growth_base,0.03,85319.51771111111,74768.13671111112,Sensitivity recalculates enterprise value and equity value; not a final valuation.
+first-pass simplified DCF sensitivity,discount_rate_base,0.12,terminal_growth_plus_1pct,0.04,93390.2829,82838.9019,Sensitivity recalculates enterprise value and equity value; not a final valuation.
+first-pass simplified DCF sensitivity,discount_rate_high,0.14,terminal_growth_minus_1pct,0.019999999999999997,64973.74863419735,54422.36763419734,Sensitivity recalculates enterprise value and equity value; not a final valuation.
+first-pass simplified DCF sensitivity,discount_rate_high,0.14,terminal_growth_base,0.03,69075.09041903012,58523.70941903012,Sensitivity recalculates enterprise value and equity value; not a final valuation.
+first-pass simplified DCF sensitivity,discount_rate_high,0.14,terminal_growth_plus_1pct,0.04,73996.70056082946,63445.319560829455,Sensitivity recalculates enterprise value and equity value; not a final valuation.

@@ -17,6 +17,7 @@ import pandas as pd
 FINANCIAL_INPUT = Path("01_fpt_valuation/data/financial_statements_fpt.csv")
 ASSUMPTIONS_INPUT = Path("01_fpt_valuation/data/assumptions_fpt.csv")
 OUTPUT_FILE = Path("01_fpt_valuation/output/dcf_model_output.csv")
+SENSITIVITY_OUTPUT_FILE = Path("01_fpt_valuation/output/dcf_sensitivity_output.csv")
 
 REQUIRED_FINANCIAL_COLUMNS = [
     "year",
@@ -35,7 +36,9 @@ REQUIRED_ASSUMPTIONS = [
     "tax_rate",
     "capex_as_pct_revenue",
     "terminal_growth_rate",
+    "discount_rate_low",
     "discount_rate_base",
+    "discount_rate_high",
 ]
 
 TEMPORARY_TAX_RATE = 0.20
@@ -240,6 +243,80 @@ def build_summary_rows(
     return pd.DataFrame(rows), enterprise_value, equity_value
 
 
+def calculate_valuation_from_assumptions(
+    latest_year_data: pd.Series,
+    forecast_start_year: int,
+    forecast_end_year: int,
+    revenue_growth: float,
+    operating_margin: float,
+    tax_rate: float,
+    capex_as_pct_revenue: float,
+    discount_rate: float,
+    terminal_growth_rate: float,
+) -> tuple[float, float]:
+    """Calculate enterprise value and equity value for one DCF scenario."""
+    forecast = build_forecast(
+        latest_year_data=latest_year_data,
+        forecast_start_year=forecast_start_year,
+        forecast_end_year=forecast_end_year,
+        revenue_growth=revenue_growth,
+        operating_margin=operating_margin,
+        tax_rate=tax_rate,
+        capex_as_pct_revenue=capex_as_pct_revenue,
+        discount_rate=discount_rate,
+    )
+    _, enterprise_value, equity_value = build_summary_rows(
+        forecast=forecast,
+        latest_year_data=latest_year_data,
+        discount_rate=discount_rate,
+        terminal_growth_rate=terminal_growth_rate,
+        tax_note="",
+    )
+    return enterprise_value, equity_value
+
+
+def build_sensitivity_table(
+    latest_year_data: pd.Series,
+    forecast_start_year: int,
+    forecast_end_year: int,
+    revenue_growth: float,
+    operating_margin: float,
+    tax_rate: float,
+    capex_as_pct_revenue: float,
+    discount_rates: list[tuple[str, float]],
+    terminal_growth_rates: list[tuple[str, float]],
+) -> pd.DataFrame:
+    """Build first-pass simplified DCF sensitivity table for equity value."""
+    rows = []
+    for discount_rate_label, discount_rate in discount_rates:
+        for terminal_growth_label, terminal_growth_rate in terminal_growth_rates:
+            enterprise_value, equity_value = calculate_valuation_from_assumptions(
+                latest_year_data=latest_year_data,
+                forecast_start_year=forecast_start_year,
+                forecast_end_year=forecast_end_year,
+                revenue_growth=revenue_growth,
+                operating_margin=operating_margin,
+                tax_rate=tax_rate,
+                capex_as_pct_revenue=capex_as_pct_revenue,
+                discount_rate=discount_rate,
+                terminal_growth_rate=terminal_growth_rate,
+            )
+            rows.append(
+                {
+                    "section": "first-pass simplified DCF sensitivity",
+                    "discount_rate_case": discount_rate_label,
+                    "discount_rate": discount_rate,
+                    "terminal_growth_case": terminal_growth_label,
+                    "terminal_growth_rate": terminal_growth_rate,
+                    "enterprise_value": enterprise_value,
+                    "equity_value": equity_value,
+                    "notes": "Sensitivity recalculates enterprise value and equity value; not a final valuation.",
+                }
+            )
+
+    return pd.DataFrame(rows)
+
+
 def print_summary(
     latest_year: int,
     forecast_start_year: int,
@@ -247,6 +324,7 @@ def print_summary(
     enterprise_value: float,
     equity_value: float,
     tax_note: str,
+    sensitivity: pd.DataFrame,
 ) -> None:
     """Print a clean terminal summary."""
     print("\nFPT First-Pass Simplified DCF Summary")
@@ -258,7 +336,18 @@ def print_summary(
         print(f"Tax rate warning: {tax_note}")
     print(f"Enterprise value: {enterprise_value:,.3f} billion VND")
     print(f"Equity value: {equity_value:,.3f} billion VND")
+    print("\nFirst-pass simplified DCF sensitivity:")
+    print(f"Base-case equity value: {equity_value:,.3f} billion VND")
+    print(
+        "Lowest sensitivity equity value: "
+        f"{sensitivity['equity_value'].min():,.3f} billion VND"
+    )
+    print(
+        "Highest sensitivity equity value: "
+        f"{sensitivity['equity_value'].max():,.3f} billion VND"
+    )
     print(f"Output file: {OUTPUT_FILE}")
+    print(f"Sensitivity output file: {SENSITIVITY_OUTPUT_FILE}")
 
 
 def main() -> None:
@@ -287,6 +376,22 @@ def main() -> None:
     terminal_growth_rate = parse_percent(
         assumptions["terminal_growth_rate"], "terminal_growth_rate"
     )
+    terminal_growth_rates = [
+        ("terminal_growth_minus_1pct", terminal_growth_rate - 0.01),
+        ("terminal_growth_base", terminal_growth_rate),
+        ("terminal_growth_plus_1pct", terminal_growth_rate + 0.01),
+    ]
+    discount_rates = [
+        ("discount_rate_low", parse_percent(assumptions["discount_rate_low"], "discount_rate_low")),
+        (
+            "discount_rate_base",
+            parse_percent(assumptions["discount_rate_base"], "discount_rate_base"),
+        ),
+        (
+            "discount_rate_high",
+            parse_percent(assumptions["discount_rate_high"], "discount_rate_high"),
+        ),
+    ]
     discount_rate = parse_percent(assumptions["discount_rate_base"], "discount_rate_base")
 
     forecast = build_forecast(
@@ -312,6 +417,19 @@ def main() -> None:
     OUTPUT_FILE.parent.mkdir(parents=True, exist_ok=True)
     output.to_csv(OUTPUT_FILE, index=False)
 
+    sensitivity = build_sensitivity_table(
+        latest_year_data=latest_year_data,
+        forecast_start_year=forecast_start_year,
+        forecast_end_year=forecast_end_year,
+        revenue_growth=revenue_growth,
+        operating_margin=operating_margin,
+        tax_rate=tax_rate,
+        capex_as_pct_revenue=capex_as_pct_revenue,
+        discount_rates=discount_rates,
+        terminal_growth_rates=terminal_growth_rates,
+    )
+    sensitivity.to_csv(SENSITIVITY_OUTPUT_FILE, index=False)
+
     print_summary(
         latest_year=latest_year,
         forecast_start_year=forecast_start_year,
@@ -319,6 +437,7 @@ def main() -> None:
         enterprise_value=enterprise_value,
         equity_value=equity_value,
         tax_note=tax_note,
+        sensitivity=sensitivity,
     )
 
 
