@@ -2,8 +2,8 @@
 Price analysis template for the FPT Valuation & Investment Research project.
 
 This script is designed to work with real historical price data saved as a CSV.
-Do not fabricate price data. Replace the placeholder input path with a CSV from
-a reliable source before running the analysis.
+Do not fabricate price data. The default input is the real FPT working dataset
+created from the market data workbook.
 
 Expected CSV columns:
     - date: trading date
@@ -17,7 +17,7 @@ import numpy as np
 import pandas as pd
 
 
-INPUT_FILE = Path("01_fpt_valuation/data/price_data_template.csv")
+INPUT_FILE = Path("01_fpt_valuation/data/price_data_fpt.csv")
 OUTPUT_FILE = Path("01_fpt_valuation/output/price_analysis_output.csv")
 REQUIRED_COLUMNS = ["date", "close_price", "volume"]
 TRADING_DAYS_PER_YEAR = 252
@@ -33,6 +33,12 @@ def load_price_data(file_path: Path) -> pd.DataFrame:
         )
 
     price_data = pd.read_csv(file_path)
+    if price_data.empty:
+        raise ValueError(
+            f"Input file is empty: {file_path}\n"
+            "Add real sourced price data before running the analysis."
+        )
+
     validate_required_columns(price_data)
 
     return price_data
@@ -59,11 +65,14 @@ def clean_price_data(price_data: pd.DataFrame) -> pd.DataFrame:
 
     invalid_dates = price_data["date"].isna().sum()
     invalid_prices = price_data["close_price"].isna().sum()
+    invalid_volumes = price_data["volume"].isna().sum()
 
     if invalid_dates:
         print(f"Warning: {invalid_dates} row(s) have invalid dates and were kept as blank dates.")
     if invalid_prices:
         print(f"Warning: {invalid_prices} row(s) have invalid close prices and were kept as blank values.")
+    if invalid_volumes:
+        print(f"Warning: {invalid_volumes} row(s) have invalid volumes and were kept as blank values.")
 
     price_data = price_data.sort_values("date", na_position="last").reset_index(drop=True)
     return price_data
@@ -114,40 +123,39 @@ def export_results(price_data: pd.DataFrame, output_file: Path) -> None:
 def print_summary(price_data: pd.DataFrame, input_file: Path, output_file: Path) -> None:
     """Print a clean terminal summary of the analysis."""
     valid_price_data = price_data.dropna(subset=["date", "close_price"])
-    latest_drawdown = price_data["drawdown"].dropna()
     maximum_drawdown = price_data["maximum_drawdown"].dropna()
     latest_volatility = price_data["rolling_30d_volatility"].dropna()
+    cumulative_return = price_data["cumulative_return"].dropna()
 
     print("\nFPT Price Analysis Summary")
     print("=" * 26)
     print(f"Input file: {input_file}")
     print(f"Output file: {output_file}")
-    print(f"Rows loaded: {len(price_data)}")
-    print(f"Rows with valid date and close price: {len(valid_price_data)}")
 
     if valid_price_data.empty:
-        print("\nNo valid price observations were available for analysis.")
-        print("This is expected if the CSV still contains only placeholder values.")
+        print("No valid price observations were available for analysis.")
+        print("Check that the input file contains real dates and close prices.")
         return
 
-    print(f"Start date: {valid_price_data['date'].min().date()}")
-    print(f"End date: {valid_price_data['date'].max().date()}")
+    print(f"Date range: {valid_price_data['date'].min().date()} to {valid_price_data['date'].max().date()}")
+    print(f"Number of rows: {len(price_data)}")
+    print(f"First close price: {valid_price_data['close_price'].iloc[0]:,.2f}")
     print(f"Latest close price: {valid_price_data['close_price'].iloc[-1]:,.2f}")
 
-    if latest_volatility.empty:
-        print("Latest 30-day volatility: Not enough valid return data")
+    if cumulative_return.empty:
+        print("Cumulative return: Not enough valid price data")
     else:
-        print(f"Latest 30-day volatility: {latest_volatility.iloc[-1]:.2%}")
-
-    if latest_drawdown.empty:
-        print("Latest drawdown: Not enough valid price data")
-    else:
-        print(f"Latest drawdown: {latest_drawdown.iloc[-1]:.2%}")
+        print(f"Cumulative return: {cumulative_return.iloc[-1]:.2%}")
 
     if maximum_drawdown.empty:
         print("Maximum drawdown: Not enough valid price data")
     else:
         print(f"Maximum drawdown: {maximum_drawdown.min():.2%}")
+
+    if latest_volatility.empty:
+        print("Latest 30-day volatility: Not enough valid return data")
+    else:
+        print(f"Latest 30-day volatility: {latest_volatility.iloc[-1]:.2%}")
 
 
 def main() -> None:
