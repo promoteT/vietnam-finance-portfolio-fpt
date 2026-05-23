@@ -101,7 +101,7 @@ The price dataset uses the workbook column `Giá đóng cửa (nghìn VNĐ)`, so
 
 ![Stock price](../output/charts/stock_price.png)
 
-![Cumulative return](../output/charts/cumulative_return.png)
+![Drawdown](../output/charts/drawdown.png)
 
 ## 7. Key Investment Strengths
 

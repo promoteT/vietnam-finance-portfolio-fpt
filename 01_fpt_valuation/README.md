@@ -90,7 +90,7 @@ Generated charts include:
 - ROE and ROA
 - Debt and cash
 - Stock price
-- Cumulative return
+- Drawdown
 
 ## 7. Main Findings
 

@@ -131,9 +131,7 @@ def prepare_price_data(price_data: pd.DataFrame) -> pd.DataFrame:
     price_data = price_data.copy()
     price_data["date"] = pd.to_datetime(price_data["date"], errors="coerce")
     price_data["close_price"] = pd.to_numeric(price_data["close_price"], errors="coerce")
-    price_data["cumulative_return"] = pd.to_numeric(
-        price_data["cumulative_return"], errors="coerce"
-    )
+    price_data["drawdown"] = pd.to_numeric(price_data["drawdown"], errors="coerce")
     price_data = price_data.sort_values("date").reset_index(drop=True)
     return price_data
 
@@ -155,22 +153,22 @@ def plot_stock_price(price_data: pd.DataFrame) -> None:
     save_current_chart(CHART_OUTPUT_DIR / "stock_price.png")
 
 
-def plot_cumulative_return(price_data: pd.DataFrame) -> None:
-    """Create a line chart of cumulative return over time."""
-    valid_data = price_data.dropna(subset=["date", "cumulative_return"])
+def plot_drawdown(price_data: pd.DataFrame) -> None:
+    """Create a line chart of drawdown over time."""
+    valid_data = price_data.dropna(subset=["date", "drawdown"])
     if valid_data.empty:
-        print("Skipped cumulative_return.png: no valid cumulative_return data available.")
+        print("Skipped drawdown.png: no valid drawdown data available.")
         return
 
     plt.figure(figsize=(10, 5))
-    plt.plot(valid_data["date"], valid_data["cumulative_return"], label="Cumulative return")
-    plt.title("FPT Cumulative Return")
+    plt.plot(valid_data["date"], valid_data["drawdown"], label="Drawdown")
+    plt.title("FPT Drawdown")
     plt.xlabel("Date")
-    plt.ylabel("Cumulative return")
+    plt.ylabel("Drawdown")
     plt.gca().yaxis.set_major_formatter(plt.FuncFormatter(lambda value, _: f"{value:.0%}"))
     plt.legend()
     plt.grid(True, alpha=0.3)
-    save_current_chart(CHART_OUTPUT_DIR / "cumulative_return.png")
+    save_current_chart(CHART_OUTPUT_DIR / "drawdown.png")
 
 
 def main() -> None:
@@ -192,7 +190,7 @@ def main() -> None:
             "cash",
         ],
     )
-    price_data = load_csv(PRICE_INPUT, ["date", "close_price", "cumulative_return"])
+    price_data = load_csv(PRICE_INPUT, ["date", "close_price", "drawdown"])
 
     financial_data = financial_data.sort_values("year").reset_index(drop=True)
     price_data = prepare_price_data(price_data)
@@ -202,7 +200,7 @@ def main() -> None:
     plot_roe_roa(financial_data)
     plot_debt_and_cash(financial_data)
     plot_stock_price(price_data)
-    plot_cumulative_return(price_data)
+    plot_drawdown(price_data)
 
 
 if __name__ == "__main__":
