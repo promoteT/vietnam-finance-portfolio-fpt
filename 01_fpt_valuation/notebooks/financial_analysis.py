@@ -32,6 +32,8 @@ REQUIRED_COLUMNS = [
     "free_cash_flow",
 ]
 
+NUMERIC_COLUMNS = [column for column in REQUIRED_COLUMNS if column != "year"]
+
 
 def load_financial_data(file_path: Path) -> pd.DataFrame:
     """Load the financial dataset from CSV."""
@@ -60,22 +62,98 @@ def validate_required_columns(financial_data: pd.DataFrame) -> None:
         )
 
 
+def require_numeric_columns(
+    original_data: pd.DataFrame, cleaned_data: pd.DataFrame, columns: list[str]
+) -> None:
+    """Stop if a required numeric field contains a non-numeric value."""
+    errors = []
+    for column in columns:
+        original_non_blank = original_data[column].notna() & (
+            original_data[column].astype(str).str.strip() != ""
+        )
+        invalid_values = original_non_blank & cleaned_data[column].isna()
+        if invalid_values.any():
+            row_numbers = (original_data.index[invalid_values] + 2).astype(str).tolist()
+            errors.append(f"{column} has non-numeric value(s) on CSV row(s): {', '.join(row_numbers)}")
+
+    if errors:
+        raise ValueError("Non-numeric financial data found:\n- " + "\n- ".join(errors))
+
+
+def validate_financial_logic(financial_data: pd.DataFrame) -> None:
+    """Run finance-aware checks before calculating metrics."""
+    errors = []
+
+    if financial_data["year"].duplicated().any():
+        duplicate_years = financial_data.loc[
+            financial_data["year"].duplicated(keep=False), "year"
+        ].astype(int)
+        errors.append(
+            "Duplicate fiscal year(s) found: "
+            f"{', '.join(map(str, sorted(duplicate_years.unique())))}"
+        )
+
+    negative_checks = {
+        "revenue": "Revenue should not be negative.",
+        "total_assets": "Total assets should not be negative.",
+        "total_equity": "Total equity should not be negative.",
+    }
+    for column, message in negative_checks.items():
+        if (financial_data[column] < 0).any():
+            years = financial_data.loc[financial_data[column] < 0, "year"].astype(int)
+            errors.append(f"{message} Review year(s): {', '.join(map(str, years))}")
+
+    positive_capex = financial_data["capex"] > 0
+    if positive_capex.any():
+        years = financial_data.loc[positive_capex, "year"].astype(int)
+        errors.append(
+            "Capex should be recorded as a negative historical cash outflow. "
+            f"Review year(s): {', '.join(map(str, years))}"
+        )
+
+    revenue_for_margins = financial_data["revenue"].replace(0, np.nan)
+    margin_checks = {
+        "gross_margin": financial_data["gross_profit"] / revenue_for_margins,
+        "operating_margin": financial_data["operating_profit"] / revenue_for_margins,
+        "net_margin": financial_data["net_income"] / revenue_for_margins,
+    }
+    for margin_name, margin_values in margin_checks.items():
+        suspicious = (margin_values > 1) | (margin_values < -1)
+        if suspicious.any():
+            years = financial_data.loc[suspicious, "year"].astype(int)
+            errors.append(
+                f"{margin_name} is above 100% or below -100%. "
+                f"Review year(s): {', '.join(map(str, years))}"
+            )
+
+    if errors:
+        raise ValueError("Financial validation failed:\n- " + "\n- ".join(errors))
+
+
 def clean_financial_data(financial_data: pd.DataFrame) -> pd.DataFrame:
-    """Convert data types and sort by year."""
+    """Convert data types, validate financial logic, and sort by year."""
+    original_data = financial_data.copy()
     financial_data = financial_data.copy()
 
     financial_data["year"] = pd.to_numeric(financial_data["year"], errors="coerce")
-    for column in REQUIRED_COLUMNS:
-        if column != "year":
-            financial_data[column] = pd.to_numeric(financial_data[column], errors="coerce")
+    for column in NUMERIC_COLUMNS:
+        financial_data[column] = pd.to_numeric(financial_data[column], errors="coerce")
 
-    invalid_years = financial_data["year"].isna().sum()
-    if invalid_years:
-        raise ValueError(f"{invalid_years} row(s) have invalid fiscal years.")
+    require_numeric_columns(original_data, financial_data, REQUIRED_COLUMNS)
 
-    financial_data = financial_data.sort_values("year").reset_index(drop=True)
+    if financial_data[REQUIRED_COLUMNS].isna().any().any():
+        blank_columns = financial_data[REQUIRED_COLUMNS].columns[
+            financial_data[REQUIRED_COLUMNS].isna().any()
+        ].tolist()
+        raise ValueError(
+            "Required financial columns contain blank values: "
+            f"{', '.join(blank_columns)}"
+        )
+
     financial_data["year"] = financial_data["year"].astype(int)
-    return financial_data
+    validate_financial_logic(financial_data)
+
+    return financial_data.sort_values("year").reset_index(drop=True)
 
 
 def safe_divide(numerator: pd.Series, denominator: pd.Series) -> pd.Series:
@@ -104,12 +182,30 @@ def calculate_financial_metrics(financial_data: pd.DataFrame) -> pd.DataFrame:
     financial_data["net_margin"] = safe_divide(
         financial_data["net_income"], financial_data["revenue"]
     )
+
+    financial_data["average_total_assets"] = (
+        financial_data["total_assets"] + financial_data["total_assets"].shift(1)
+    ) / 2
+    financial_data["average_total_equity"] = (
+        financial_data["total_equity"] + financial_data["total_equity"].shift(1)
+    ) / 2
     financial_data["ROA"] = safe_divide(
-        financial_data["net_income"], financial_data["total_assets"]
+        financial_data["net_income"], financial_data["average_total_assets"]
     )
     financial_data["ROE"] = safe_divide(
-        financial_data["net_income"], financial_data["total_equity"]
+        financial_data["net_income"], financial_data["average_total_equity"]
     )
+    financial_data["ROA_method"] = np.where(
+        financial_data["average_total_assets"].isna(),
+        "not_available_first_year_prior_balance_missing",
+        "average_total_assets",
+    )
+    financial_data["ROE_method"] = np.where(
+        financial_data["average_total_equity"].isna(),
+        "not_available_first_year_prior_balance_missing",
+        "average_total_equity",
+    )
+
     financial_data["debt_to_equity"] = safe_divide(
         financial_data["total_debt"], financial_data["total_equity"]
     )
@@ -169,6 +265,8 @@ def print_summary(financial_data: pd.DataFrame) -> None:
     print(f"Latest gross margin: {format_percent(latest_row['gross_margin'])}")
     print(f"Latest net margin: {format_percent(latest_row['net_margin'])}")
     print(f"Latest ROE: {format_percent(latest_row['ROE'])}")
+    print("ROE/ROA methodology: average balance denominators where prior year is available.")
+    print("Operating profit note: reported operating profit / EBIT proxy, not adjusted EBIT.")
     print(f"Latest debt-to-equity: {format_percent(latest_row['debt_to_equity'])}")
     print(
         "Latest free cash flow: "
@@ -191,3 +289,4 @@ if __name__ == "__main__":
         main()
     except (FileNotFoundError, ValueError) as error:
         print(f"\nError: {error}")
+        raise SystemExit(1)

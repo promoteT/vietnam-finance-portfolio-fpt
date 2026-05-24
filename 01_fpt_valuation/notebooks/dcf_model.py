@@ -34,7 +34,9 @@ REQUIRED_ASSUMPTIONS = [
     "revenue_growth_base",
     "operating_margin_base",
     "tax_rate",
+    "depreciation_amortization_as_pct_revenue",
     "capex_as_pct_revenue",
+    "working_capital_as_pct_revenue",
     "terminal_growth_rate",
     "discount_rate_low",
     "discount_rate_base",
@@ -42,6 +44,8 @@ REQUIRED_ASSUMPTIONS = [
 ]
 
 TEMPORARY_TAX_RATE = 0.20
+TEMPORARY_DA_PCT_REVENUE = 0.00
+TEMPORARY_WORKING_CAPITAL_PCT_REVENUE = 0.00
 
 
 def load_csv(file_path: Path) -> pd.DataFrame:
@@ -106,13 +110,22 @@ def parse_percent(value: str, assumption_name: str) -> float:
     return numeric_value
 
 
-def get_tax_rate(assumptions: dict[str, str]) -> tuple[float, str]:
-    """Use the tax assumption or a clearly flagged temporary placeholder."""
-    value = str(assumptions["tax_rate"]).strip()
+def get_assumption_with_temporary_placeholder(
+    assumptions: dict[str, str],
+    assumption_name: str,
+    temporary_value: float,
+    warning: str,
+) -> tuple[float, str, bool]:
+    """Read an assumption or use a clearly labeled temporary placeholder."""
+    value = str(assumptions[assumption_name]).strip()
     if value.upper() == "TBD":
-        return TEMPORARY_TAX_RATE, "Temporary 20% tax rate used because tax_rate is TBD."
+        return temporary_value, warning, True
 
-    return parse_percent(value, "tax_rate"), "Tax rate loaded from assumptions_fpt.csv."
+    return (
+        parse_percent(value, assumption_name),
+        f"{assumption_name} loaded from assumptions_fpt.csv.",
+        False,
+    )
 
 
 def prepare_financial_data(financial_data: pd.DataFrame) -> pd.DataFrame:
@@ -138,8 +151,11 @@ def build_forecast(
     revenue_growth: float,
     operating_margin: float,
     tax_rate: float,
+    depreciation_amortization_as_pct_revenue: float,
     capex_as_pct_revenue: float,
+    working_capital_as_pct_revenue: float,
     discount_rate: float,
+    model_note: str,
 ) -> pd.DataFrame:
     """Build the explicit forecast period."""
     rows = []
@@ -147,11 +163,18 @@ def build_forecast(
 
     for year in range(forecast_start_year, forecast_end_year + 1):
         forecast_revenue = prior_revenue * (1 + revenue_growth)
+        change_in_revenue = forecast_revenue - prior_revenue
         operating_profit = forecast_revenue * operating_margin
         tax = operating_profit * tax_rate
         nopat = operating_profit - tax
+        depreciation_amortization = (
+            forecast_revenue * depreciation_amortization_as_pct_revenue
+        )
         capex = forecast_revenue * capex_as_pct_revenue
-        fcff = nopat - capex
+        working_capital_investment = (
+            change_in_revenue * working_capital_as_pct_revenue
+        )
+        fcff = nopat + depreciation_amortization - capex - working_capital_investment
         year_number = year - forecast_start_year + 1
         discount_factor = 1 / ((1 + discount_rate) ** year_number)
         pv_fcf = fcff * discount_factor
@@ -164,7 +187,9 @@ def build_forecast(
                 "operating_profit": operating_profit,
                 "tax": tax,
                 "NOPAT": nopat,
+                "depreciation_amortization": depreciation_amortization,
                 "capex": capex,
+                "working_capital_investment": working_capital_investment,
                 "free_cash_flow_to_firm": fcff,
                 "discount_factor": discount_factor,
                 "present_value_of_fcf": pv_fcf,
@@ -172,7 +197,11 @@ def build_forecast(
                 "present_value_of_terminal_value": "",
                 "enterprise_value": "",
                 "equity_value": "",
-                "notes": "First-pass simplified DCF forecast row.",
+                "notes": (
+                    "First-pass simplified DCF forecast row. "
+                    "Operating profit is a reported operating profit / EBIT proxy. "
+                    f"{model_note}"
+                ),
             }
         )
 
@@ -186,8 +215,8 @@ def build_summary_rows(
     latest_year_data: pd.Series,
     discount_rate: float,
     terminal_growth_rate: float,
-    tax_note: str,
-) -> pd.DataFrame:
+    model_note: str,
+) -> tuple[pd.DataFrame, float, float]:
     """Build valuation summary rows for the output CSV."""
     if discount_rate <= terminal_growth_rate:
         raise ValueError("discount_rate_base must be greater than terminal_growth_rate.")
@@ -226,7 +255,9 @@ def build_summary_rows(
                 "operating_profit": "",
                 "tax": "",
                 "NOPAT": "",
+                "depreciation_amortization": "",
                 "capex": "",
+                "working_capital_investment": "",
                 "free_cash_flow_to_firm": "",
                 "discount_factor": "",
                 "present_value_of_fcf": "",
@@ -236,7 +267,7 @@ def build_summary_rows(
                 ),
                 "enterprise_value": value if item == "enterprise_value" else "",
                 "equity_value": value if item == "equity_value" else "",
-                "notes": f"{note} {tax_note} First-pass simplified DCF, not final valuation.",
+                "notes": f"{note} {model_note}",
             }
         )
 
@@ -250,9 +281,12 @@ def calculate_valuation_from_assumptions(
     revenue_growth: float,
     operating_margin: float,
     tax_rate: float,
+    depreciation_amortization_as_pct_revenue: float,
     capex_as_pct_revenue: float,
+    working_capital_as_pct_revenue: float,
     discount_rate: float,
     terminal_growth_rate: float,
+    model_note: str,
 ) -> tuple[float, float]:
     """Calculate enterprise value and equity value for one DCF scenario."""
     forecast = build_forecast(
@@ -262,15 +296,18 @@ def calculate_valuation_from_assumptions(
         revenue_growth=revenue_growth,
         operating_margin=operating_margin,
         tax_rate=tax_rate,
+        depreciation_amortization_as_pct_revenue=depreciation_amortization_as_pct_revenue,
         capex_as_pct_revenue=capex_as_pct_revenue,
+        working_capital_as_pct_revenue=working_capital_as_pct_revenue,
         discount_rate=discount_rate,
+        model_note=model_note,
     )
     _, enterprise_value, equity_value = build_summary_rows(
         forecast=forecast,
         latest_year_data=latest_year_data,
         discount_rate=discount_rate,
         terminal_growth_rate=terminal_growth_rate,
-        tax_note="",
+        model_note=model_note,
     )
     return enterprise_value, equity_value
 
@@ -282,9 +319,12 @@ def build_sensitivity_table(
     revenue_growth: float,
     operating_margin: float,
     tax_rate: float,
+    depreciation_amortization_as_pct_revenue: float,
     capex_as_pct_revenue: float,
+    working_capital_as_pct_revenue: float,
     discount_rates: list[tuple[str, float]],
     terminal_growth_rates: list[tuple[str, float]],
+    model_note: str,
 ) -> pd.DataFrame:
     """Build first-pass simplified DCF sensitivity table for equity value."""
     rows = []
@@ -297,9 +337,12 @@ def build_sensitivity_table(
                 revenue_growth=revenue_growth,
                 operating_margin=operating_margin,
                 tax_rate=tax_rate,
+                depreciation_amortization_as_pct_revenue=depreciation_amortization_as_pct_revenue,
                 capex_as_pct_revenue=capex_as_pct_revenue,
+                working_capital_as_pct_revenue=working_capital_as_pct_revenue,
                 discount_rate=discount_rate,
                 terminal_growth_rate=terminal_growth_rate,
+                model_note=model_note,
             )
             rows.append(
                 {
@@ -310,11 +353,25 @@ def build_sensitivity_table(
                     "terminal_growth_rate": terminal_growth_rate,
                     "enterprise_value": enterprise_value,
                     "equity_value": equity_value,
-                    "notes": "Sensitivity recalculates enterprise value and equity value; not a final valuation.",
+                    "notes": (
+                        "Sensitivity recalculates enterprise value and equity value; "
+                        f"not a final valuation. {model_note}"
+                    ),
                 }
             )
 
     return pd.DataFrame(rows)
+
+
+def build_model_note(warnings: list[str]) -> str:
+    """Create a concise model limitation note for outputs."""
+    base_note = (
+        "FCFF = NOPAT + D&A - capex - working capital investment. "
+        "This remains a first-pass simplified DCF, not final investment advice."
+    )
+    if warnings:
+        return f"{base_note} Temporary placeholder warning(s): {' | '.join(warnings)}"
+    return base_note
 
 
 def print_summary(
@@ -323,7 +380,10 @@ def print_summary(
     forecast_end_year: int,
     enterprise_value: float,
     equity_value: float,
-    tax_note: str,
+    tax_rate: float,
+    depreciation_amortization_as_pct_revenue: float,
+    working_capital_as_pct_revenue: float,
+    warnings: list[str],
     sensitivity: pd.DataFrame,
 ) -> None:
     """Print a clean terminal summary."""
@@ -332,8 +392,12 @@ def print_summary(
     print("This is a first-pass simplified DCF, not a final valuation.")
     print(f"Latest historical year: {latest_year}")
     print(f"Forecast period: {forecast_start_year} to {forecast_end_year}")
-    if "Temporary" in tax_note:
-        print(f"Tax rate warning: {tax_note}")
+    print("Operating profit basis: reported operating profit / EBIT proxy.")
+    print(f"Tax rate used: {tax_rate:.2%}")
+    print(f"D&A assumption used: {depreciation_amortization_as_pct_revenue:.2%} of revenue")
+    print(f"Working capital assumption used: {working_capital_as_pct_revenue:.2%} of revenue growth")
+    for warning in warnings:
+        print(f"Warning: {warning}")
     print(f"Enterprise value: {enterprise_value:,.3f} billion VND")
     print(f"Equity value: {equity_value:,.3f} billion VND")
     print("\nFirst-pass simplified DCF sensitivity:")
@@ -369,7 +433,32 @@ def main() -> None:
     operating_margin = parse_percent(
         assumptions["operating_margin_base"], "operating_margin_base"
     )
-    tax_rate, tax_note = get_tax_rate(assumptions)
+    tax_rate, tax_note, tax_is_temporary = get_assumption_with_temporary_placeholder(
+        assumptions,
+        "tax_rate",
+        TEMPORARY_TAX_RATE,
+        "Temporary 20% tax rate used because tax_rate is TBD.",
+    )
+    da_pct, da_note, da_is_temporary = get_assumption_with_temporary_placeholder(
+        assumptions,
+        "depreciation_amortization_as_pct_revenue",
+        TEMPORARY_DA_PCT_REVENUE,
+        (
+            "Temporary 0% D&A used because depreciation_amortization_as_pct_revenue "
+            "is TBD; this limits FCFF quality."
+        ),
+    )
+    working_capital_pct, working_capital_note, wc_is_temporary = (
+        get_assumption_with_temporary_placeholder(
+            assumptions,
+            "working_capital_as_pct_revenue",
+            TEMPORARY_WORKING_CAPITAL_PCT_REVENUE,
+            (
+                "Temporary 0% working capital investment used because "
+                "working_capital_as_pct_revenue is TBD; this omits working capital investment."
+            ),
+        )
+    )
     capex_as_pct_revenue = parse_percent(
         assumptions["capex_as_pct_revenue"], "capex_as_pct_revenue"
     )
@@ -394,6 +483,17 @@ def main() -> None:
     ]
     discount_rate = parse_percent(assumptions["discount_rate_base"], "discount_rate_base")
 
+    warnings = [
+        note
+        for note, is_temporary in [
+            (tax_note, tax_is_temporary),
+            (da_note, da_is_temporary),
+            (working_capital_note, wc_is_temporary),
+        ]
+        if is_temporary
+    ]
+    model_note = build_model_note(warnings)
+
     forecast = build_forecast(
         latest_year_data=latest_year_data,
         forecast_start_year=forecast_start_year,
@@ -401,8 +501,11 @@ def main() -> None:
         revenue_growth=revenue_growth,
         operating_margin=operating_margin,
         tax_rate=tax_rate,
+        depreciation_amortization_as_pct_revenue=da_pct,
         capex_as_pct_revenue=capex_as_pct_revenue,
+        working_capital_as_pct_revenue=working_capital_pct,
         discount_rate=discount_rate,
+        model_note=model_note,
     )
 
     summary, enterprise_value, equity_value = build_summary_rows(
@@ -410,7 +513,7 @@ def main() -> None:
         latest_year_data=latest_year_data,
         discount_rate=discount_rate,
         terminal_growth_rate=terminal_growth_rate,
-        tax_note=tax_note,
+        model_note=model_note,
     )
 
     output = pd.concat([forecast, summary], ignore_index=True)
@@ -424,9 +527,12 @@ def main() -> None:
         revenue_growth=revenue_growth,
         operating_margin=operating_margin,
         tax_rate=tax_rate,
+        depreciation_amortization_as_pct_revenue=da_pct,
         capex_as_pct_revenue=capex_as_pct_revenue,
+        working_capital_as_pct_revenue=working_capital_pct,
         discount_rates=discount_rates,
         terminal_growth_rates=terminal_growth_rates,
+        model_note=model_note,
     )
     sensitivity.to_csv(SENSITIVITY_OUTPUT_FILE, index=False)
 
@@ -436,7 +542,10 @@ def main() -> None:
         forecast_end_year=forecast_end_year,
         enterprise_value=enterprise_value,
         equity_value=equity_value,
-        tax_note=tax_note,
+        tax_rate=tax_rate,
+        depreciation_amortization_as_pct_revenue=da_pct,
+        working_capital_as_pct_revenue=working_capital_pct,
+        warnings=warnings,
         sensitivity=sensitivity,
     )
 
@@ -446,3 +555,4 @@ if __name__ == "__main__":
         main()
     except (FileNotFoundError, ValueError) as error:
         print(f"\nError: {error}")
+        raise SystemExit(1)

@@ -82,10 +82,11 @@ The `*_fpt.csv` files are the real working files for this project:
 - `price_data_fpt.csv`
 - `assumptions_fpt.csv`
 - `source_log_fpt.csv`
+- `source_log_fpt_v2.csv`
 
 Enter real sourced FPT data into the `*_fpt.csv` files only. Do not add real data directly to the template files.
 
-Raw source PDFs and Excel files should not be edited manually. Use them as source documents, then record extracted values in the working CSV files and document sources in `source_log_fpt.csv`.
+Raw source PDFs and Excel files should not be edited manually. Use them as source documents, then record extracted values in the working CSV files and document sources in `source_log_fpt.csv` or the more detailed `source_log_fpt_v2.csv`.
 
 ### `financial_statements_template.csv`
 
@@ -220,6 +221,23 @@ Recommended workflow:
 6. Never use unsourced numbers in the final model.
 
 The source log should make it easy for another person to trace a number from the Excel model back to the original report, filing, or data provider.
+
+## 7. Improved Source Log
+
+Use `source_log_fpt_v2.csv` as the preferred audit trail for the current FPT project. It keeps the original source log information and adds fields that are easier for a reviewer to verify:
+
+- Local relative source file path
+- Source document name
+- Source entity
+- Fiscal year
+- Page number, when available
+- Statement or table name
+- Unit
+- Extraction note
+- Verification note
+- URL, or `not_available` when no URL has been documented
+
+Do not invent URLs or page references. If a source URL is not documented yet, leave it blank or use `not_available`. Every important number used in the model should be traceable to a local source file and a clear extraction note before the valuation is treated as final.
 
 ## Practical Reminder
 

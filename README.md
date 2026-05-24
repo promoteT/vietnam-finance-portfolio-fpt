@@ -8,9 +8,7 @@ This repository is a learning and portfolio project. It is not investment advice
 
 ## 2. Purpose
 
-The purpose of this portfolio is to demonstrate practical finance skills through structured, reproducible projects. The work is designed to show how financial data can be collected, cleaned, analyzed, modeled, visualized, and summarized in a professional investment research format.
-
-This portfolio is suitable for GitHub, LinkedIn, and job applications.
+The portfolio demonstrates a practical research workflow: collect source files, structure financial and market data, run reproducible Python analysis, build valuation outputs, visualize findings, and summarize the work in a professional investment memo.
 
 ## 3. Featured Project
 
@@ -18,24 +16,23 @@ This portfolio is suitable for GitHub, LinkedIn, and job applications.
 
 Folder: `01_fpt_valuation/`
 
-The first featured project is a first-pass valuation and investment research project for FPT Corporation.
-
-The project includes:
+The first featured project is a first-pass valuation and investment research project for FPT Corporation. It includes:
 
 - Financial statement dataset for 2021-2025
 - Stock price dataset for 2021-2025
 - Financial analysis using Python
-- Stock return and drawdown analysis
-- Chart generation
-- First-pass DCF model
-- DCF sensitivity analysis
+- Stock return, volatility, and drawdown analysis
+- Chart generation with Matplotlib
+- First-pass DCF model using FCFF = NOPAT + D&A - capex - working capital investment
+- DCF sensitivity analysis and sensitivity chart
+- Source logs and data dictionaries
 - Investment research memo
 
 Key first-pass findings:
 
 - Revenue CAGR 2021-2025: **18.42%**
 - Net income CAGR 2021-2025: **20.38%**
-- Latest ROE: **25.68%**
+- Latest ROE using average equity: **28.27%**
 - Cumulative stock return: **61.30%**
 - Maximum drawdown: **-43.62%**
 - First-pass DCF equity value: **74,768.137 billion VND**
@@ -48,10 +45,10 @@ These figures are based on the current project outputs and should be treated as 
 - Financial statement extraction and organization
 - Source logging and data documentation
 - Python data analysis with pandas and NumPy
-- Financial ratio analysis
+- Finance-aware validation checks
+- Financial ratio analysis using average-balance ROE and ROA where possible
 - Stock return, volatility, and drawdown analysis
-- DCF modeling logic
-- Sensitivity analysis
+- DCF modeling logic and sensitivity analysis
 - Chart generation with Matplotlib
 - Investment memo writing
 - Professional repository organization
@@ -67,8 +64,10 @@ vietnam-finance-portfolio/
 │   ├── notebooks/
 │   ├── output/
 │   └── report/
+├── audits/
 ├── docs/
 ├── requirements.txt
+├── run_all.py
 └── README.md
 ```
 
@@ -77,15 +76,22 @@ vietnam-finance-portfolio/
 Recommended review path:
 
 1. Start with `01_fpt_valuation/README.md` for the project overview.
-2. Review the cleaned datasets in `01_fpt_valuation/data/`.
-3. Review the Python scripts in `01_fpt_valuation/notebooks/`.
-4. Review the generated outputs in `01_fpt_valuation/output/`.
-5. Review the investment memo in `01_fpt_valuation/report/investment_memo_template.md`.
+2. Review the cleaned datasets and data dictionaries in `01_fpt_valuation/data/`.
+3. Review the source traceability files, especially `01_fpt_valuation/data/source_log_fpt_v2.csv`.
+4. Review the Python scripts in `01_fpt_valuation/notebooks/`.
+5. Review the generated outputs in `01_fpt_valuation/output/`.
+6. Review the investment memo in `01_fpt_valuation/report/investment_memo.md`.
 
-To run the analysis locally:
+To run the full analysis locally:
 
 ```bash
 pip install -r requirements.txt
+python run_all.py
+```
+
+Individual scripts can also be run from the repository root:
+
+```bash
 python 01_fpt_valuation/notebooks/financial_analysis.py
 python 01_fpt_valuation/notebooks/price_analysis_template.py
 python 01_fpt_valuation/notebooks/dcf_model.py
@@ -94,26 +100,17 @@ python 01_fpt_valuation/notebooks/create_charts.py
 
 ## 7. Current Status
 
-The FPT project currently has:
+The FPT project currently has clean working datasets, regenerated analysis outputs, first-pass DCF outputs, DCF sensitivity analysis, generated charts, source logs, and a first-pass investment memo.
 
-- Clean working financial dataset
-- Clean working market price dataset
-- Financial analysis output
-- Price analysis output
-- First-pass DCF output
-- DCF sensitivity output
-- Generated charts
-- First-pass investment research memo
-
-The project is still a first-pass valuation. The DCF model uses simplified assumptions and should not be interpreted as final investment advice.
+The project remains a first-pass valuation. Operating profit is treated as a reported operating profit / EBIT proxy, not adjusted EBIT. The DCF still depends on temporary placeholders for tax rate, D&A, working capital, WACC, share count, and comparable-company validation.
 
 ## 8. Next Planned Improvements
 
 Planned improvements include:
 
-- Refine tax rate, WACC, D&A, working capital, and share count assumptions.
+- Extract and verify tax expense, D&A, and working capital inputs from source documents.
+- Build a full WACC calculation.
+- Add share count and implied value per share.
 - Add comparable company analysis.
-- Add implied value per share.
-- Improve DCF forecast detail.
-- Expand investment memo discussion after model refinement.
+- Expand DCF scenarios beyond discount rate and terminal growth.
 - Add more Vietnam equity research projects later.
